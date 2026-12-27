@@ -218,7 +218,7 @@ def plot_false_positive_comparison(comparison_df: pd.DataFrame) -> str:
     # Yöntem isimlerini farklı sütunlardan birleştir.
     method = pd.Series(index=df.index, dtype="object")
 
-    for col in ["Yöntem", "YÃ¶ntem"]:
+    for col in ["Yöntem", "Yöntem"]:
         if col in df.columns:
             method = method.combine_first(df[col])
 

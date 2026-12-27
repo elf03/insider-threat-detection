@@ -14,9 +14,7 @@
       "F1-Score": 0.2027,
       "False Positive Rate": 0.0489,
       "ROC-AUC": null,
-      "Yanlış Alarm Oranı (%)": 4.8908,
-      "YÃ¶ntem": null,
-      "YanlÄ±ÅŸ Alarm OranÄ± (%)": null
+      "Yanlış Alarm Oranı (%)": 4.8908
     },
     {
       "Yöntem": "Isolation Forest (AI)",
@@ -25,9 +23,7 @@
       "F1-Score": 0.2424,
       "False Positive Rate": 0.0472,
       "ROC-AUC": 0.9992,
-      "Yanlış Alarm Oranı (%)": 4.7229,
-      "YÃ¶ntem": null,
-      "YanlÄ±ÅŸ Alarm OranÄ± (%)": null
+      "Yanlış Alarm Oranı (%)": 4.7229
     },
     {
       "Yöntem": "Autoencoder (AI)",
@@ -36,31 +32,25 @@
       "F1-Score": 0.2243,
       "False Positive Rate": 0.0523,
       "ROC-AUC": 0.9998,
-      "Yanlış Alarm Oranı (%)": 5.2267,
-      "YÃ¶ntem": null,
-      "YanlÄ±ÅŸ Alarm OranÄ± (%)": null
+      "Yanlış Alarm Oranı (%)": 5.2267
     },
     {
-      "Yöntem": null,
+      "Yöntem": "Hibrit Model (IF + AE)",
       "Precision": 0.1315468940316687,
       "Recall": 1.0,
       "F1-Score": 0.232508073196986,
       "False Positive Rate": 0.049888049258326336,
       "ROC-AUC": 0.9998224855137814,
-      "Yanlış Alarm Oranı (%)": null,
-      "YÃ¶ntem": "Hibrit Model (IF + AE)",
-      "YanlÄ±ÅŸ Alarm OranÄ± (%)": 4.988804925832634
+      "Yanlış Alarm Oranı (%)": 4.988804925832634
     },
     {
-      "Yöntem": null,
+      "Yöntem": "LSTM (Zamansal AI)",
       "Precision": 0.1288782816229117,
       "Recall": 1.0,
       "F1-Score": 0.22832980972515857,
       "False Positive Rate": 0.05107752588860901,
       "ROC-AUC": 0.9977752381544712,
-      "Yanlış Alarm Oranı (%)": null,
-      "YÃ¶ntem": "LSTM (Zamansal AI)",
-      "YanlÄ±ÅŸ Alarm OranÄ± (%)": 5.107752588860901
+      "Yanlış Alarm Oranı (%)": 5.107752588860901
     }
   ],
   "hourly_activity": [

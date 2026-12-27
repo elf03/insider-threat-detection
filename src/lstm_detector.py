@@ -252,7 +252,7 @@ class LSTMAnomalyDetector:
             val_scores = self.anomaly_scores(X_val[val_normal])
             val_loss = float(np.mean(val_scores))
             self.history_.append({"epoch": epoch+1, "loss": float(np.mean(losses)), "val_loss": val_loss})
-            print(f"  Epoch {epoch+1:02d}/{self.epochs} â€” loss: {np.mean(losses):.6f}  val_loss: {val_loss:.6f}")
+            print(f"  Epoch {epoch+1:02d}/{self.epochs} — loss: {np.mean(losses):.6f}  val_loss: {val_loss:.6f}")
             if val_loss < best_loss - 1e-7:
                 best_loss, best_params, patience = val_loss, {k:v.copy() for k,v in self.params.items()}, 0
             else:
@@ -263,7 +263,7 @@ class LSTMAnomalyDetector:
         if best_params is not None:
             self.params = best_params
         self.threshold_ = float(np.percentile(self.anomaly_scores(X_val[val_normal]), self.threshold_percentile))
-        print(f"[âœ“] LSTM anomali esigi kalibre edildi: {self.threshold_:.6f}")
+        print(f"[✓] LSTM anomali esigi kalibre edildi: {self.threshold_:.6f}")
         return self
 
     def predict(self, X):
@@ -297,7 +297,7 @@ class LSTMAnomalyDetector:
                      "hidden_dim": self.hidden_dim, "threshold": self.threshold_,
                      "sequence_length": getattr(self, "sequence_length", None),
                      "history": self.history_}, path)
-        print(f"[âœ“] LSTM modeli kaydedildi: {path}")
+        print(f"[✓] LSTM modeli kaydedildi: {path}")
 
     @classmethod
     def load(cls, path):

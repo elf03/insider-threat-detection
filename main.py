@@ -1,18 +1,18 @@
 ﻿"""
 main.py
-KullanÄ±cÄ± DavranÄ±ÅŸ Analizi ile Yapay Zeka Destekli Ä°Ã§ Tehdit Tespiti
+Kullanıcı Davranış Analizi ile Yapay Zeka Destekli İç Tehdit Tespiti
 
 Pipeline:
-1. Sentetik kullanÄ±cÄ± davranÄ±ÅŸ verisini yÃ¼kle/Ã¼ret.
-2. Veriyi kronolojik olarak eÄŸitim, doÄŸrulama ve test kÃ¼melerine ayÄ±r.
-3. Isolation Forest modelini eÄŸit, doÄŸrulama verisiyle eÅŸiÄŸini kalibre et.
-4. Autoencoder modelini eÄŸit, doÄŸrulama verisiyle eÅŸiÄŸini belirle.
-5. Modelleri test kÃ¼mesinde karÅŸÄ±laÅŸtÄ±r.
-6. Grafikleri oluÅŸtur.
-7. Web dashboard iÃ§in JSON verisi Ã¼ret.
+1. Sentetik kullanıcı davranış verisini yükle/üret.
+2. Veriyi kronolojik olarak eğitim, doğrulama ve test kümelerine ayır.
+3. Isolation Forest modelini eğit, doğrulama verisiyle eşiğini kalibre et.
+4. Autoencoder modelini eğit, doğrulama verisiyle eşiğini belirle.
+5. Modelleri test kümesinde karşılaştır.
+6. Grafikleri oluştur.
+7. Web dashboard için JSON verisi üret.
 
-Not: Mevcut veri Ã¼reticisi sentetik kullanÄ±cÄ± davranÄ±ÅŸ verisi Ã¼retir.
-GerÃ§ek PaySim veri seti kullanÄ±lmÄ±yorsa proje PaySim kullanÄ±yor ÅŸeklinde tanÄ±tÄ±lmamalÄ±dÄ±r.
+Not: Mevcut veri üreticisi sentetik kullanıcı davranış verisi üretir.
+Gerçek PaySim veri seti kullanılmıyorsa proje PaySim kullanıyor şeklinde tanıtılmamalıdır.
 """
 
 import os
@@ -26,7 +26,7 @@ import pandas as pd
 
 warnings.filterwarnings("ignore")
 
-# Proje kÃ¶k dizinini Python yoluna ekle.
+# Proje kök dizinini Python yoluna ekle.
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, PROJECT_DIR)
 
@@ -52,19 +52,19 @@ from src.visualization import (
 
 
 BANNER = """
-â•”â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•—
-â•‘       KULLANICI DAVRANIÅ ANALÄ°ZÄ° Ä°LE YAPAY ZEKA DESTEKLÄ°        â•‘
-â•‘                  Ä°Ã‡ TEHDÄ°T TESPÄ°TÄ° SÄ°STEMÄ°                     â•‘
-â•‘                                                                  â•‘
-â•‘  Veri Seti: Sentetik KullanÄ±cÄ± DavranÄ±ÅŸ Verisi                  â•‘
-â•‘  Modeller:  Isolation Forest + Autoencoder + Hybrid             â•‘
-â•‘  Hedef:     Normal profil Ã¶ÄŸrenme â†’ Anomali tespiti             â•‘
-â•šâ•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+╔══════════════════════════════════════════════════════════════════╗
+║       KULLANICI DAVRANIŞ ANALİZİ İLE YAPAY ZEKA DESTEKLİ        ║
+║                  İÇ TEHDİT TESPİTİ SİSTEMİ                     ║
+║                                                                  ║
+║  Veri Seti: Sentetik Kullanıcı Davranış Verisi                  ║
+║  Modeller:  Isolation Forest + Autoencoder + Hybrid             ║
+║  Hedef:     Normal profil öğrenme → Anomali tespiti             ║
+╚══════════════════════════════════════════════════════════════════╝
 """
 
 
 def _safe_float(value):
-    """NaN/inf deÄŸerlerini JSON uyumlu None deÄŸerine dÃ¶nÃ¼ÅŸtÃ¼rÃ¼r."""
+    """NaN/inf değerlerini JSON uyumlu None değerine dönüştürür."""
     value = float(value)
     return value if np.isfinite(value) else None
 
@@ -80,7 +80,7 @@ def _generate_dashboard_data(
     y_test,
     threat_reports=None,
 ):
-    """Web dashboard iÃ§in JSON veri dosyasÄ± Ã¼retir."""
+    """Web dashboard için JSON veri dosyası üretir."""
     os.makedirs("dashboard", exist_ok=True)
 
         # Tehdit raporları parametreyle gelmezse kayıtlı dosyadan yükle.
@@ -93,7 +93,7 @@ def _generate_dashboard_data(
     threat_reports = threat_reports or []
     print(f"[DASHBOARD] Aktarılan tehdit raporu: {len(threat_reports)}")
 
-    # Saatlik anomali yoÄŸunluÄŸu.
+    # Saatlik anomali yoğunluğu.
     hourly_data = (
         df.groupby("hour_of_day")["is_anomaly"]
         .agg(["sum", "count"])
@@ -101,7 +101,7 @@ def _generate_dashboard_data(
     )
     hourly_data["rate"] = hourly_data["sum"] / hourly_data["count"]
 
-    # En riskli 10 kullanÄ±cÄ±.
+    # En riskli 10 kullanıcı.
     user_columns = [
         "user_id",
         "anomaly_rate",
@@ -115,7 +115,7 @@ def _generate_dashboard_data(
         user_profiles.head(10)[available_user_columns].to_dict("records")
     )
 
-    # Model karÅŸÄ±laÅŸtÄ±rma sonuÃ§larÄ±.
+    # Model karşılaştırma sonuçları.
     comp_records = comparison_df.to_dict("records")
     for record in comp_records:
         value = record.get("ROC-AUC")
@@ -128,7 +128,7 @@ def _generate_dashboard_data(
         except (TypeError, ValueError):
             record["ROC-AUC"] = None
 
-    # Test kÃ¼mesindeki ilk 200 skor.
+    # Test kümesindeki ilk 200 skor.
     n = min(
         200,
         len(if_results["y_scores"]),
@@ -230,33 +230,33 @@ def _generate_dashboard_data(
             default=str,
         )
 
-    print("[âœ“] Dashboard verisi kaydedildi: dashboard/data.json")
+    print("[✓] Dashboard verisi kaydedildi: dashboard/data.json")
 
 
 def _print_final_report(if_results, ae_results, hybrid_results, lstm_results, comparison_df, total_time):
-    """Terminale kÄ±sa sonuÃ§ Ã¶zeti yazdÄ±rÄ±r."""
-    print("\n" + "â–ˆ" * 70)
-    print("  PROJE SONUÃ‡ RAPORU")
-    print("â–ˆ" * 70)
+    """Terminale kısa sonuç özeti yazdırır."""
+    print("\n" + "█" * 70)
+    print("  PROJE SONUÇ RAPORU")
+    print("█" * 70)
 
     print(
-        f"\nIsolation Forest â†’ Recall: {if_results['recall']:.4f}"
+        f"\nIsolation Forest → Recall: {if_results['recall']:.4f}"
         f" | F1: {if_results['f1_score']:.4f}"
     )
     print(
-        f"Autoencoder      â†’ Recall: {ae_results['recall']:.4f}"
+        f"Autoencoder      → Recall: {ae_results['recall']:.4f}"
         f" | F1: {ae_results['f1_score']:.4f}"
     )
     print(
-        f"Hibrit Model     â†’ Recall: {hybrid_results['recall']:.4f}"
+        f"Hibrit Model     → Recall: {hybrid_results['recall']:.4f}"
         f" | F1: {hybrid_results['f1_score']:.4f}"
     )
     print(
-        f"LSTM             â†’ Recall: {lstm_results['recall']:.4f}"
+        f"LSTM             → Recall: {lstm_results['recall']:.4f}"
         f" | F1: {lstm_results['f1_score']:.4f}"
     )
 
-    print("\nYanlÄ±ÅŸ Pozitif OranlarÄ± (FPR):")
+    print("\nYanlış Pozitif Oranları (FPR):")
     print(
         f"Isolation Forest: "
         f"{if_results['false_positive_rate']:.4f}"
@@ -274,34 +274,34 @@ def _print_final_report(if_results, ae_results, hybrid_results, lstm_results, co
         f"{lstm_results['false_positive_rate']:.4f}"
     )
 
-    if "YÃ¶ntem" in comparison_df.columns:
+    if "Yöntem" in comparison_df.columns:
         baseline = comparison_df[
-            comparison_df["YÃ¶ntem"] == "Kural TabanlÄ± (SIEM)"
+            comparison_df["Yöntem"] == "Kural Tabanlı (SIEM)"
         ]
         if not baseline.empty:
             baseline_fpr = float(
                 baseline["False Positive Rate"].iloc[0]
             )
-            print(f"Kural tabanlÄ±:    {baseline_fpr:.4f}")
+            print(f"Kural tabanlı:    {baseline_fpr:.4f}")
 
     best_row = comparison_df.loc[
         comparison_df["F1-Score"].astype(float).idxmax()
     ]
     print(
-        f"\nEn yÃ¼ksek F1: {best_row['YÃ¶ntem']} "
+        f"\nEn yüksek F1: {best_row['Yöntem']} "
         f"(F1={float(best_row['F1-Score']):.4f})"
     )
 
     print(
-        "\n[!] Bu sonuÃ§lar sentetik test verisine aittir. "
-        "GerÃ§ek ortam baÅŸarÄ±sÄ±nÄ± kanÄ±tlamaz."
+        "\n[!] Bu sonuçlar sentetik test verisine aittir. "
+        "Gerçek ortam başarısını kanıtlamaz."
     )
-    print(f"\nToplam Ã§alÄ±ÅŸma sÃ¼resi: {total_time:.1f} saniye")
-    print("â–ˆ" * 70)
-    print("[âœ“] Grafikler: results/plots/")
-    print("[âœ“] Model dosyalarÄ±: results/")
-    print("[âœ“] Web dashboard verisi: dashboard/data.json")
-    print("[âœ“] Proje tamamlandÄ±!\n")
+    print(f"\nToplam çalışma süresi: {total_time:.1f} saniye")
+    print("█" * 70)
+    print("[✓] Grafikler: results/plots/")
+    print("[✓] Model dosyaları: results/")
+    print("[✓] Web dashboard verisi: dashboard/data.json")
+    print("[✓] Proje tamamlandı!\n")
 
 
 def main():
@@ -314,27 +314,27 @@ def main():
     os.makedirs("dashboard", exist_ok=True)
 
     # --------------------------------------------------
-    # ADIM 1: Veri Ã¼retimi veya yÃ¼kleme
+    # ADIM 1: Veri üretimi veya yükleme
     # --------------------------------------------------
-    print("\n[ADIM 1/8] Veri Seti HazÄ±rlanÄ±yor...")
+    print("\n[ADIM 1/8] Veri Seti Hazırlanıyor...")
     data_path = os.path.join("data", "user_behavior_logs.csv")
 
     if not os.path.exists(data_path):
         df = generate_dataset(data_path)
     else:
-        print(f"[*] Mevcut veri seti yÃ¼kleniyor: {data_path}")
+        print(f"[*] Mevcut veri seti yükleniyor: {data_path}")
         df = load_data(data_path)
 
     # --------------------------------------------------
-    # ADIM 2: Veri daÄŸÄ±lÄ±mÄ± gÃ¶rselleÅŸtirmesi
+    # ADIM 2: Veri dağılımı görselleştirmesi
     # --------------------------------------------------
-    print("\n[ADIM 2/8] Veri DaÄŸÄ±lÄ±mÄ± GÃ¶rselleÅŸtiriliyor...")
+    print("\n[ADIM 2/8] Veri Dağılımı Görselleştiriliyor...")
     plot_data_distribution(df)
 
     # --------------------------------------------------
-    # ADIM 3: Ã–n iÅŸleme ve kronolojik veri bÃ¶lme
+    # ADIM 3: Ön işleme ve kronolojik veri bölme
     # --------------------------------------------------
-    print("\n[ADIM 3/8] Ã–zellik MÃ¼hendisliÄŸi ve Ã–n Ä°ÅŸleme...")
+    print("\n[ADIM 3/8] Özellik Mühendisliği ve Ön İşleme...")
 
     (
         X_train,
@@ -348,7 +348,7 @@ def main():
 
     user_profiles = get_user_profiles(df)
 
-    print("\n[*] KullanÄ±cÄ± Profili Ã–zeti (Ä°lk 5 Riskli):")
+    print("\n[*] Kullanıcı Profili Özeti (İlk 5 Riskli):")
     profile_columns = [
         "user_id",
         "anomaly_rate",
@@ -362,7 +362,7 @@ def main():
     # --------------------------------------------------
     # ADIM 4: Isolation Forest
     # --------------------------------------------------
-    print("\n[ADIM 4/8] Isolation Forest Modeli EÄŸitiliyor...")
+    print("\n[ADIM 4/8] Isolation Forest Modeli Eğitiliyor...")
     t0 = time.time()
 
     if_model = IsolationForestDetector(
@@ -370,14 +370,14 @@ def main():
         n_estimators=200,
     )
 
-    # Model yalnÄ±zca eÄŸitim verisiyle eÄŸitilir.
+    # Model yalnızca eğitim verisiyle eğitilir.
     if_model.fit(X_train, y_train)
 
-    # EÅŸik yalnÄ±zca normal doÄŸrulama kayÄ±tlarÄ±yla kalibre edilir.
+    # Eşik yalnızca normal doğrulama kayıtlarıyla kalibre edilir.
     X_val_normal = X_val[y_val == 0]
     if len(X_val_normal) == 0:
         raise ValueError(
-            "Isolation Forest iÃ§in doÄŸrulama kÃ¼mesinde normal kayÄ±t yok."
+            "Isolation Forest için doğrulama kümesinde normal kayıt yok."
         )
 
     if_model.calibrate_threshold(
@@ -385,16 +385,16 @@ def main():
         percentile=95,
     )
 
-    # Test kÃ¼mesi yalnÄ±zca nihai deÄŸerlendirme iÃ§indir.
+    # Test kümesi yalnızca nihai değerlendirme içindir.
     if_results = if_model.evaluate(X_test, y_test)
     if_model.save("results/isolation_forest_model.pkl")
 
-    print(f"[*] IF Ã§alÄ±ÅŸma sÃ¼resi: {time.time() - t0:.1f}s")
+    print(f"[*] IF çalışma süresi: {time.time() - t0:.1f}s")
 
     # --------------------------------------------------
     # ADIM 5: Autoencoder
     # --------------------------------------------------
-    print("\n[ADIM 5/8] Autoencoder Modeli EÄŸitiliyor...")
+    print("\n[ADIM 5/8] Autoencoder Modeli Eğitiliyor...")
     t0 = time.time()
 
     ae_model = AutoencoderDetector(
@@ -404,8 +404,8 @@ def main():
         batch_size=256,
     )
 
-    # EÄŸitim, erken durdurma ve eÅŸik kalibrasyonu iÃ§in
-    # dÄ±ÅŸ doÄŸrulama kÃ¼mesi kullanÄ±lÄ±r.
+    # Eğitim, erken durdurma ve eşik kalibrasyonu için
+    # dış doğrulama kümesi kullanılır.
     ae_model.fit(
         X_train,
         y_train,
@@ -418,7 +418,7 @@ def main():
 
     plot_training_history(ae_model.history_)
 
-    print(f"[*] AE Ã§alÄ±ÅŸma sÃ¼resi: {time.time() - t0:.1f}s")
+    print(f"[*] AE çalışma süresi: {time.time() - t0:.1f}s")
 
     # --------------------------------------------------
     # ADIM 6: Hibrit model
@@ -434,18 +434,18 @@ def main():
         threshold_percentile=95.0,
     )
 
-    # Hibrit skor normalizasyonu ve karar eÅŸiÄŸi sadece normal
-    # validation kayÄ±tlarÄ± kullanÄ±larak belirlenir.
+    # Hibrit skor normalizasyonu ve karar eşiği sadece normal
+    # validation kayıtları kullanılarak belirlenir.
     hybrid_model.calibrate(X_val_normal)
     hybrid_results = hybrid_model.evaluate(X_test, y_test)
     hybrid_model.save("results/hybrid_model.pkl")
 
-    print(f"[*] Hibrit model Ã§alÄ±ÅŸma sÃ¼resi: {time.time() - t0:.1f}s")
+    print(f"[*] Hibrit model çalışma süresi: {time.time() - t0:.1f}s")
 
     # --------------------------------------------------
-    # ADIM 7: LSTM zamansal davranÄ±ÅŸ modeli
+    # ADIM 7: LSTM zamansal davranış modeli
     # --------------------------------------------------
-    print("\n[ADIM 7/9] KullanÄ±cÄ± BazlÄ± LSTM Modeli EÄŸitiliyor...")
+    print("\n[ADIM 7/9] Kullanıcı Bazlı LSTM Modeli Eğitiliyor...")
     t0 = time.time()
     (
         X_train_seq,
@@ -460,16 +460,16 @@ def main():
         sequence_length=24,
         scaler_path="results/scaler.pkl"
     )
-    print(f"[âœ“] LSTM dizileri â€” Train: {X_train_seq.shape}, Validation: {X_val_seq.shape}, Test: {X_test_seq.shape}")
+    print(f"[✓] LSTM dizileri — Train: {X_train_seq.shape}, Validation: {X_val_seq.shape}, Test: {X_test_seq.shape}")
     lstm_test_metadata = lstm_metadata["test"]
 
     if len(lstm_test_metadata) != len(X_test_seq):
         raise ValueError(
-            "LSTM test kayÄ±tlarÄ± ile metadata sayÄ±sÄ± eÅŸleÅŸmiyor."
+            "LSTM test kayıtları ile metadata sayısı eşleşmiyor."
         )
 
     print(
-        f"[*] LSTM test metadata kayÄ±t sayÄ±sÄ±: "
+        f"[*] LSTM test metadata kayıt sayısı: "
         f"{len(lstm_test_metadata)}"
     )
 
@@ -652,10 +652,10 @@ def main():
     print("[OK] Dosya: results/threat_reports.json")
 
     lstm_model.save("results/lstm_model.pkl")
-    print(f"[*] LSTM Ã§alÄ±ÅŸma sÃ¼resi: {time.time() - t0:.1f}s")
+    print(f"[*] LSTM çalışma süresi: {time.time() - t0:.1f}s")
 
     print("\n============================================================")
-    print(" LSTM - SONUÃ‡LAR")
+    print(" LSTM - SONUÇLAR")
     print("============================================================")
     print(f" Precision: {lstm_results['precision']:.4f}")
     print(f" Recall: {lstm_results['recall']:.4f}")
@@ -667,9 +667,9 @@ def main():
     print("============================================================")
 
     # --------------------------------------------------
-    # ADIM 8: KarÅŸÄ±laÅŸtÄ±rmalÄ± deÄŸerlendirme
+    # ADIM 8: Karşılaştırmalı değerlendirme
     # --------------------------------------------------
-    print("\n[ADIM 8/9] Model KarÅŸÄ±laÅŸtÄ±rmasÄ± YapÄ±lÄ±yor...")
+    print("\n[ADIM 8/9] Model Karşılaştırması Yapılıyor...")
 
     comparison_df = compare_models(
         y_test,
@@ -679,15 +679,15 @@ def main():
         X_test,
     )
 
-    # Mevcut karÅŸÄ±laÅŸtÄ±rma fonksiyonunu deÄŸiÅŸtirmeden hibrit sonucu ekle.
+    # Mevcut karşılaştırma fonksiyonunu değiştirmeden hibrit sonucu ekle.
     hybrid_row = {
-        "YÃ¶ntem": "Hibrit Model (IF + AE)",
+        "Yöntem": "Hibrit Model (IF + AE)",
         "Precision": hybrid_results["precision"],
         "Recall": hybrid_results["recall"],
         "F1-Score": hybrid_results["f1_score"],
         "False Positive Rate": hybrid_results["false_positive_rate"],
         "ROC-AUC": hybrid_results["roc_auc"],
-        "YanlÄ±ÅŸ Alarm OranÄ± (%)": hybrid_results["false_positive_rate"] * 100,
+        "Yanlış Alarm Oranı (%)": hybrid_results["false_positive_rate"] * 100,
     }
     comparison_df = pd.concat(
         [comparison_df, pd.DataFrame([hybrid_row])],
@@ -695,16 +695,16 @@ def main():
     )
 
     lstm_row = {
-        "YÃ¶ntem": "LSTM (Zamansal AI)",
+        "Yöntem": "LSTM (Zamansal AI)",
         "Precision": lstm_results["precision"],
         "Recall": lstm_results["recall"],
         "F1-Score": lstm_results["f1_score"],
         "False Positive Rate": lstm_results["false_positive_rate"],
         "ROC-AUC": lstm_results["roc_auc"],
-        "YanlÄ±ÅŸ Alarm OranÄ± (%)": lstm_results["false_positive_rate"] * 100,
+        "Yanlış Alarm Oranı (%)": lstm_results["false_positive_rate"] * 100,
     }
     comparison_df = pd.concat([comparison_df, pd.DataFrame([lstm_row])], ignore_index=True)
-    print("\nGÃœNCEL MODEL KARÅILAÅTIRMASI (LSTM dahil):")
+    print("\nGÜNCEL MODEL KARŞILAŞTIRMASI (LSTM dahil):")
     print(comparison_df.to_string(index=False))
 
     comparison_df.to_csv(
@@ -723,7 +723,7 @@ def main():
     # --------------------------------------------------
     # ADIM 9: Grafikler ve dashboard
     # --------------------------------------------------
-    print("\n[ADIM 9/9] Grafikler OluÅŸturuluyor...")
+    print("\n[ADIM 9/9] Grafikler Oluşturuluyor...")
 
     plot_roc_curves(y_test, if_results, ae_results)
     plot_precision_recall(y_test, if_results, ae_results)

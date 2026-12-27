@@ -65,7 +65,16 @@ Test kümesi: 14.400 kayıt, bunların 108'i anomali.
 - **Recall 1,00:** Dört model de testteki 108 anomalinin tamamını yakaladı.
 - **Precision düşük:** Isolation Forest 108 gerçek anomaliyle birlikte yaklaşık 675 normal kaydı da alarm olarak işaretledi. Yani her 7 alarmdan yaklaşık 1'i gerçek.
 - **Sebebi:** Eşik, normal kayıtların %95'lik dilimine ayarlı; yaklaşık %5 yanlış alarm baştan kabul ediliyor. Anomaliler verinin yalnızca %0,75'i olduğu için bu küçük oran bile gerçek alarmları bastırıyor. SOC ekiplerinin yaşadığı alarm yorgunluğunun küçük bir örneği.
-- **ROC-AUC bu kadar yüksekken dikkat:** Sentetik anomaliler normal kayıtlardan belirgin biçimde ayrılıyor. Örneğin aktivite skorlarındaki düşüş oranı iki sınıfta farklı kuralla üretiliyor. Gerçek loglarda bu başarıyı beklemiyorum.
+### ROC-AUC neden neredeyse 1?
+
+ROC-AUC, rastgele seçilen bir anomalinin rastgele seçilen bir normal kayıttan daha yüksek skor alma olasılığıdır. Burada 1'e çok yakın çıkmasının nedeni modellerin üstünlüğünden çok **verinin kolay olmasıdır**. Test verisinde hiçbir model kullanmadan:
+
+- yalnızca erişilen farklı kaynak sayısına bakmak ROC-AUC ≈ 0,998,
+- yalnızca aktivite skorundaki düşüş oranına bakmak ROC-AUC ≈ 0,990
+
+veriyor. Çünkü veri üretici, normal ve anomali kayıtlarını belirgin biçimde farklı dağılımlardan üretiyor (örneğin ortalama kaynak sayısı 3'e karşı 15). Gerçek loglarda saldırganlar normale daha çok benzeyeceği için bu başarı beklenmemelidir.
+
+ROC-AUC yüksekken precision'ın düşük olması çelişki değildir: ROC-AUC sıralama başarısını ölçer, precision ise seçilen eşiğe ve anomalilerin ne kadar seyrek olduğuna bağlıdır.
 
 ## Risk puanlama
 
@@ -105,10 +114,10 @@ Sanal ortamı etkinleştirin:
 source venv/bin/activate
 ```
 
-Kütüphaneleri yükleyin (`requests` ve `pytest` henüz `requirements.txt` içinde olmadığı için ayrıca yazılmıştır):
+Kütüphaneleri yükleyin:
 
 ```bash
-pip install -r requirements.txt requests pytest
+pip install -r requirements.txt
 ```
 
 LLM açıklamaları için (isteğe bağlı):
@@ -164,8 +173,7 @@ insider-threat-detection/
 - Hybrid, diğer iki modelden türediği halde risk puanında ayrı bir "model" sayılıyor.
 - Eşik için precision / yanlış alarm dengesi ayrıca incelenmeli.
 - LLM açıklama testi, test ettiği metodu taklit (mock) ediyor. Ollama isteğinin taklit edilmesi daha doğru olur.
-- `main.py` içindeki bozuk Türkçe karakterler düzeltilmeli; bu yüzden karşılaştırma CSV'sinde yöntem adı iki ayrı sütuna bölünüyor.
-- `requirements.txt` dosyasına `requests` ve `pytest` eklenmeli.
+- Sentetik anomaliler daha gerçekçi (normale daha yakın) hale getirilmeli.
 
 ## Etik not
 
