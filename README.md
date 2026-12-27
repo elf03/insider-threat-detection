@@ -1,166 +1,172 @@
 # Yapay Zekâ Destekli İç Tehdit Tespit Sistemi
 
-Kullanıcı davranışlarını analiz ederek olağan dışı aktiviteleri ve potansiyel iç tehditleri tespit etmek amacıyla geliştirilmiş, yapay zekâ destekli bir siber güvenlik projesidir.
+Güvenlik denince akla çoğunlukla dışarıdan gelen saldırganlar gelir. Oysa sisteme zaten giriş yetkisi olan bir kullanıcının (ya da hesabı ele geçirilmiş birinin) davranışını yakalamak daha zordur. Bilişim güvenliği öğrencisi olarak bu projede şu soruya cevap aradım:
 
-Sistem; birden fazla makine öğrenmesi modeli, risk değerlendirme mekanizması ve Büyük Dil Modeli (LLM) destekli tehdit açıklama modülünü bir araya getirir.
+> Bir kullanıcının normal davranışını öğrenirsem, ondan sapan hareketleri yakalayabilir miyim?
 
-Proje kapsamında özel olarak oluşturulmuş sentetik kullanıcı davranış verileri kullanılmaktadır.
+Bunun için sentetik kullanıcı logları ürettim, dört farklı tespit yöntemini bir kural tabanlı (SIEM benzeri) yaklaşımla karşılaştırdım ve şüpheli olayları risk puanıyla önceliklendirdim.
 
-## Projenin Amacı ve Özellikleri
+> ⚠️ Bu bir eğitim projesidir. Gerçek kurum verisiyle denenmemiştir ve üretim ortamında kullanıma hazır değildir.
 
-Sistem, kullanıcı davranış kayıtlarını analiz ederek şüpheli aktiviteleri belirlemeyi ve olası iç tehditleri tespit etmeyi amaçlamaktadır.
+## Tehdit senaryoları
 
-Başlıca özellikler:
+Veri setinde 100 kullanıcının 30 günlük saatlik kaydı vardır (72.000 satır). Bunlardan 5'i kötü niyetli davranış sergiler.
 
-- Kullanıcı davranış verilerinin ön işlenmesi ve analizi
-- Isolation Forest ile anomali tespiti
-- Autoencoder tabanlı anomali tespiti
-- Isolation Forest ve Autoencoder modellerini birleştiren Hybrid tespit sistemi
-- LSTM tabanlı zamansal anomali tespiti
-- Risk puanlama ve tehdit önceliklendirme mekanizması
-- Ollama üzerinden yerel LLM destekli tehdit açıklamaları
-- Etkileşimli web paneli (Dashboard)
-- Modellerin performans karşılaştırması
-- Tehdit raporlarının oluşturulması
-- Risk puanlama ve tehdit açıklama modülleri için birim testleri
+| Senaryo | Ne oluyor? | Logdaki izi |
+|---|---|---|
+| Veri sızdırma (`DATA_EXFILTRATION`) | Büyük miktarda veri dışarı aktarılıyor | Yüksek transfer hacmi, mesai dışı işaretli |
+| Yetki istismarı (`PRIVILEGE_ABUSE`) | Mesai dışında yoğun dosya erişimi | Çok sayıda farklı kaynağa erişim |
+| Kimlik bilgisi hırsızlığı (`CREDENTIAL_THEFT`) | Hesap ele geçirilmeye çalışılıyor | Tekrarlanan başarısız girişler |
 
-## Sistem Mimarisi
+Veri yapısı [PaySim](https://www.kaggle.com/datasets/ealaxi/paysim1) veri setinden esinlenmiştir, ancak PaySim verisi kullanılmaz. Tüm kayıtları `generate_sample_data.py` üretir.
 
-Sistem aşağıdaki aşamalardan oluşmaktadır:
-
-1. **Veri Üretimi:** Sentetik kullanıcı davranış kayıtları oluşturulur.
-2. **Veri Ön İşleme:** Veriler temizlenir, dönüştürülür ve kronolojik olarak eğitim ve test kümelerine ayrılır.
-3. **Anomali Tespiti:** Isolation Forest, Autoencoder, Hybrid ve LSTM modelleri çalıştırılır.
-4. **Model Değerlendirme:** Modeller Precision, Recall, F1-score, ROC-AUC ve False Positive Rate metrikleriyle karşılaştırılır.
-5. **Risk Motoru:** Tespit edilen şüpheli davranışlara göre risk puanları hesaplanır.
-6. **Tehdit Açıklama:** Yerel Ollama LLM modeli kullanılarak tespit edilen tehditler anlaşılır bir dille açıklanır.
-7. **Dashboard:** Model performansları, kullanıcı risk seviyeleri, aktivite eğilimleri ve tehdit raporları görselleştirilir.
-
-## Kullanılan Teknolojiler
-
-- Python
-- NumPy
-- Pandas
-- Scikit-learn
-- Matplotlib
-- Ollama
-- HTML
-- CSS
-- JavaScript
-- Pytest
-
-## Proje Dosya Yapısı
+## Sistem nasıl çalışıyor?
 
 ```text
-insider-threat-detection/
-│
-├── dashboard/
-│   ├── index.html
-│   ├── app.js
-│   ├── style.css
-│   └── data.json
-│
-├── src/
-│   ├── autoencoder.py
-│   ├── data_preprocessing.py
-│   ├── evaluation.py
-│   ├── hybrid_detector.py
-│   ├── isolation_forest.py
-│   ├── lstm_detector.py
-│   ├── risk_engine.py
-│   ├── threat_explainer.py
-│   └── visualization.py
-│
-├── main.py
-├── requirements.txt
-├── test_risk_engine.py
-├── test_threat_explainer.py
-└── README.md
+Sentetik loglar
+      │
+Ön işleme (13 özellik, zamana göre %70 eğitim / %10 doğrulama / %20 test)
+      │
+      ├── Kural tabanlı yaklaşım (karşılaştırma için)
+      ├── Isolation Forest ─┐
+      ├── Autoencoder ──────┴── Hybrid
+      └── LSTM
+      │
+Risk motoru (0-100 puan)
+      │
+Yerel LLM açıklaması (Ollama) ──► Dashboard
 ```
+
+| Yöntem | Temel fikir |
+|---|---|
+| Isolation Forest | Sıra dışı kayıtlar, rastgele bölmelerle daha çabuk yalnız kalır. |
+| Autoencoder | Normal kayıtları yeniden üretmeyi öğrenir; üretemediği kayıt şüphelidir. |
+| Hybrid | İlk iki modelin skorlarını eşit ağırlıkla birleştirir. |
+| LSTM | Kullanıcının önceki 24 saatine bakıp sıradaki davranışı tahmin eder. |
+
+Autoencoder ve LSTM'i hazır derin öğrenme kütüphanesi kullanmadan, **NumPy ile** yazdım.
+
+Modeller yalnızca normal kayıtlarla eğitilir, eşikler de normal doğrulama kayıtlarından belirlenir. Test verisi sadece son değerlendirmede kullanılır.
+
+## Sonuçlar
+
+Test kümesi: 14.400 kayıt, bunların 108'i anomali.
+
+| Yöntem | Precision | Recall | F1 | Yanlış alarm oranı (FPR) | ROC-AUC |
+|---|---|---|---|---|---|
+| Kural tabanlı (SIEM) | 0,115 | 0,843 | 0,203 | %4,89 | yok |
+| Isolation Forest | 0,138 | 1,000 | 0,242 | %4,72 | 0,999 |
+| Autoencoder | 0,126 | 1,000 | 0,224 | %5,23 | 1,000 |
+| Hybrid | 0,132 | 1,000 | 0,233 | %4,99 | 1,000 |
+| LSTM | 0,129 | 1,000 | 0,228 | %5,11 | 0,998 |
+
+### Bu tabloyu nasıl okumalı?
+
+- **Recall 1,00:** Dört model de testteki 108 anomalinin tamamını yakaladı.
+- **Precision düşük:** Isolation Forest 108 gerçek anomaliyle birlikte yaklaşık 675 normal kaydı da alarm olarak işaretledi. Yani her 7 alarmdan yaklaşık 1'i gerçek.
+- **Sebebi:** Eşik, normal kayıtların %95'lik dilimine ayarlı; yaklaşık %5 yanlış alarm baştan kabul ediliyor. Anomaliler verinin yalnızca %0,75'i olduğu için bu küçük oran bile gerçek alarmları bastırıyor. SOC ekiplerinin yaşadığı alarm yorgunluğunun küçük bir örneği.
+- **ROC-AUC bu kadar yüksekken dikkat:** Sentetik anomaliler normal kayıtlardan belirgin biçimde ayrılıyor. Örneğin aktivite skorlarındaki düşüş oranı iki sınıfta farklı kuralla üretiliyor. Gerçek loglarda bu başarıyı beklemiyorum.
+
+## Risk puanlama
+
+Model çıktısı tek başına "bu kullanıcı suçlu" demek değildir. Bu yüzden puanı LLM değil, sabit kurallarla çalışan bir risk motoru hesaplar:
+
+| Gösterge | Puan |
+|---|---|
+| Kaydı işaretleyen her model | +10 (en fazla 40) |
+| Başarısız giriş ≥ 5 / ≥ 10 | +10 / +20 |
+| Mesai dışı saat (22:00-06:00) | +10 |
+| Veri aktarımı ≥ 500 MB / ≥ 1000 MB | +10 / +20 |
+| Farklı kaynak sayısı ≥ 25 | +10 |
+
+**Seviyeler:** 0-29 Düşük, 30-59 Orta, 60-79 Yüksek, 80-100 Kritik.
+
+En yüksek puanlı 10 olay yerel LLM'e gönderilir. LLM yalnızca olayı özetler; puanı, kanıtları ve önerileri risk motoru belirler. Model yerelde çalıştığı için log verisi dışarıdaki bir servise gönderilmez.
 
 ## Kurulum
 
-Öncelikle GitHub deposunu bilgisayarınıza klonlayın:
+Gereksinimler: Python 3, Git ve isteğe bağlı olarak [Ollama](https://ollama.com).
 
 ```bash
 git clone https://github.com/elf03/insider-threat-detection.git
 cd insider-threat-detection
-```
-
-Python sanal ortamı oluşturun:
-
-```bash
 python -m venv venv
 ```
 
-Windows PowerShell üzerinden sanal ortamı etkinleştirin:
+Sanal ortamı etkinleştirin:
 
 ```powershell
+# Windows (PowerShell)
 .\venv\Scripts\Activate.ps1
 ```
 
-Gerekli kütüphaneleri yükleyin:
-
 ```bash
-pip install -r requirements.txt
+# Linux / macOS
+source venv/bin/activate
 ```
 
-## Projenin Çalıştırılması
+Kütüphaneleri yükleyin (`requests` ve `pytest` henüz `requirements.txt` içinde olmadığı için ayrıca yazılmıştır):
 
-Ana uygulamayı çalıştırmak için:
+```bash
+pip install -r requirements.txt requests pytest
+```
+
+LLM açıklamaları için (isteğe bağlı):
+
+```bash
+ollama pull llama3.2:1b
+```
+
+Ollama çalışmıyorsa analiz yine tamamlanır; raporlarda LLM açıklaması yerine bir uyarı görünür.
+
+## Çalıştırma
 
 ```bash
 python main.py
-```
-
-Bu komut veri hazırlama, model eğitimi, anomali tespiti, model değerlendirme, risk analizi, tehdit raporlarının oluşturulması ve Dashboard verilerinin hazırlanması aşamalarını yürütür.
-
-## Dashboard'un Çalıştırılması
-
-Proje ana dizinindeyken aşağıdaki komutu çalıştırın:
-
-```bash
 python -m http.server 8000 --directory dashboard
 ```
 
-Ardından tarayıcıdan aşağıdaki adrese gidin:
+Ardından http://localhost:8000 adresini açın. Grafikler için internet bağlantısı gerekir (Chart.js CDN'den yüklenir).
 
-```text
-http://localhost:8000
-```
-
-Dashboard üzerinden model performanslarını, riskli kullanıcıları, aktivite grafiklerini ve oluşturulan tehdit raporlarını inceleyebilirsiniz.
-
-## Testlerin Çalıştırılması
-
-Projedeki testleri çalıştırmak için:
+Testler:
 
 ```bash
 python -m pytest -v
 ```
 
-## Model Değerlendirme Metrikleri
+## Proje yapısı
 
-Sistemdeki modeller aşağıdaki performans metrikleri kullanılarak değerlendirilir:
+```text
+insider-threat-detection/
+├── main.py                    # Tüm akış
+├── generate_sample_data.py    # Sentetik log üretici
+├── src/
+│   ├── data_preprocessing.py
+│   ├── isolation_forest.py
+│   ├── autoencoder.py
+│   ├── hybrid_detector.py
+│   ├── lstm_detector.py
+│   ├── evaluation.py
+│   ├── risk_engine.py
+│   ├── threat_explainer.py
+│   └── visualization.py
+├── dashboard/                 # Web paneli
+├── test_risk_engine.py
+├── test_threat_explainer.py
+└── requirements.txt
+```
 
-| Metrik | Açıklama |
-|---|---|
-| Precision | Tespit edilen tehditlerin ne kadarının gerçekten tehdit olduğunu gösterir. |
-| Recall | Gerçek tehditlerin ne kadarının tespit edildiğini gösterir. |
-| F1-score | Precision ve Recall değerlerinin harmonik ortalamasıdır. |
-| ROC-AUC | Modelin sınıfları ayırt etme başarısını ölçer. |
-| False Positive Rate (FPR) | Normal davranışların yanlışlıkla tehdit olarak sınıflandırılma oranıdır. |
+`main.py` çalışınca `data/` (loglar) ve `results/` (modeller, grafikler, raporlar) klasörleri oluşur.
 
-Model sonuçları, proje kapsamında oluşturulan sentetik test veri kümesine dayanmaktadır. Bu sonuçlar gerçek ortamlardaki performansın garantisi olarak değerlendirilmemelidir.
+## Sınırlamalar ve sıradaki adımlar
 
-## LLM Entegrasyonu
+- Veri sentetik. CERT Insider Threat gibi bir veri setiyle denemek istiyorum.
+- Hybrid, diğer iki modelden türediği halde risk puanında ayrı bir "model" sayılıyor.
+- Eşik için precision / yanlış alarm dengesi ayrıca incelenmeli.
+- LLM açıklama testi, test ettiği metodu taklit (mock) ediyor. Ollama isteğinin taklit edilmesi daha doğru olur.
+- `main.py` içindeki bozuk Türkçe karakterler düzeltilmeli; bu yüzden karşılaştırma CSV'sinde yöntem adı iki ayrı sütuna bölünüyor.
+- `requirements.txt` dosyasına `requests` ve `pytest` eklenmeli.
 
-Tehdit açıklama modülünde yerel olarak çalışan Ollama modeli kullanılmaktadır.
+## Etik not
 
-LLM, tespit edilen şüpheli aktiviteleri analiz ederek anlaşılır açıklamalar ve güvenlik analistlerine yardımcı olabilecek değerlendirmeler üretir.
-
-LLM açıklama modülü, deterministik çalışan risk puanlama motorunu destekler; onun yerine geçmez.
-
-## Projenin Sınırları
-
-Bu proje eğitim ve araştırma amacıyla geliştirilmiştir. Sentetik kullanıcı davranış verileri kullanmaktadır ve doğrudan kurumsal ortamlarda kullanılabilecek üretim seviyesinde bir güvenlik izleme sistemi olarak değerlendirilmemelidir.
+Kullanıcı davranışını izlemek kişisel veriyle ilgilidir. Gerçek bir ortamda KVKK'ya uygunluk, çalışanların bilgilendirilmesi ve erişim kısıtlaması gerekir. Sistemin işaretlediği kayıt bir suçlama değil, bir insanın incelemesi gereken bir ipucudur.
